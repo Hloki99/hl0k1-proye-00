@@ -1,0 +1,465 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños, Oriannys! ❤️</title>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --primary-hover: #ff758f;
+            --secondary: #c9184a;
+            --bg-dark: #070305;
+            --card-bg: rgba(20, 10, 15, 0.65);
+            --text-light: #fff0f3;
+            --text-muted: #ffb3c1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Fondo de partículas continuo */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heart-icon {
+            font-size: 3.5rem;
+            color: var(--primary);
+            animation: pulse 1.2s infinite;
+            display: inline-block;
+            cursor: pointer;
+            filter: drop-shadow(0 0 15px var(--primary));
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px var(--primary)); }
+            50% { transform: scale(1.2); filter: drop-shadow(0 0 25px var(--primary-hover)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 10px var(--primary)); }
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(45deg, #ff4d6d, #fff0f3, #ff758f, #ffb3c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 15px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 0 0 40px rgba(255, 77, 109, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        /* Contador de Tiempo Activo */
+        .countdown-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 77, 109, 0.25);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 40px rgba(255, 77, 109, 0.15);
+        }
+
+        .countdown-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .time-block {
+            background: rgba(255, 77, 109, 0.12);
+            padding: 12px 18px;
+            border-radius: 14px;
+            min-width: 95px;
+            border: 1px solid rgba(255, 77, 109, 0.2);
+            box-shadow: inset 0 0 10px rgba(255, 77, 109, 0.1);
+        }
+
+        .time-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            display: block;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 3px;
+        }
+
+        /* Carta de Amor Interactiva */
+        .letter-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 77, 109, 0.25);
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(255, 77, 109, 0.15);
+            margin-bottom: 35px;
+            transition: all 0.3s ease;
+        }
+
+        .letter-box:hover {
+            border-color: rgba(255, 77, 109, 0.5);
+            box-shadow: 0 15px 45px rgba(255, 77, 109, 0.25);
+        }
+
+        .letter-preview {
+            display: block;
+        }
+
+        .letter-content {
+            display: none;
+            text-align: left;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            color: #fff0f3;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .letter-content p {
+            margin-bottom: 15px;
+        }
+
+        .btn-open {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(255, 77, 109, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .btn-open:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 77, 109, 0.7);
+        }
+
+        /* Botón de Efecto Sorpresa */
+        .surprise-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .btn-surprise {
+            background: rgba(255, 77, 109, 0.1);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.2);
+            width: 100%;
+        }
+
+        .btn-surprise:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.8);
+            transform: scale(1.02);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 77, 109, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2.1rem; }
+            .countdown { gap: 10px; }
+            .time-block { min-width: 75px; padding: 10px 8px; }
+            .time-number { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="container">
+        <header>
+            <div class="heart-icon" onclick="clickHeart(event)">❤️</div>
+            <h1>¡Feliz Cumpleaños, Oriannys!</h1>
+            <p class="subtitle">Hoy es un día tan especial como tú, mi amor</p>
+        </header>
+        
+        <!-- Contador de Existencia Acumulativo -->
+        <div class="countdown-container">
+            <p class="countdown-title">El tiempo exacto que el mundo ha tenido la dicha de tenerte ✨</p>
+            <div class="countdown">
+                <div class="time-block">
+                    <span class="time-number" id="days">0</span>
+                    <span class="time-label">Días</span>
+                </div>
+                <div class="time-block">
+                    <span class="time-number" id="hours">00</span>
+                    <span class="time-label">Horas</span>
+                </div>
+                <div class="time-block">
+                    <span class="time-number" id="minutes">00</span>
+                    <span class="time-label">Min</span>
+                </div>
+                <div class="time-block">
+                    <span class="time-number" id="seconds">00</span>
+                    <span class="time-label">Seg</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carta de Amor Interactiva -->
+        <div class="letter-box" id="letterBox">
+            <div class="letter-preview" id="letterPreview">
+                <p style="font-size: 1.2rem; color: #fff; margin-bottom: 10px; font-weight: 600;">Tienes una carta de amor sin abrir ✉️</p>
+                <p style="color: var(--text-muted);">Haz clic aquí para leerla, mi vida</p>
+                <button class="btn-open" onclick="toggleLetter(event)">Abrir Carta</button>
+            </div>
+            
+            <div class="letter-content" id="letterContent">
+                <p><strong>Oriannys, mi amor,</strong></p>
+                <p>Hoy celebro tu vida con todo mi corazón. Eres la persona que ilumina mis días, mi mayor motivación y la razón de mis sonrisas más sinceras. Ver crecer este sentimiento a tu lado es el regalo más hermoso que la vida me ha dado, Comadre.</p>
+                <p>Deseo que este nuevo capitulo esté lleno de bendiciones, metas cumplidas, salud y momentos increíbles. Quiero seguir estando a tu lado para apoyarte en cada paso, ver cómo conquistas el mundo y recordarte lo hermosa e inteligente que eres.</p>
+                <p>Que pases un día mágico y espectacular. Te amo con locura hoy, mañana y siempre. ❤️</p>
+                <p style="text-align: right; font-weight: bold; margin-top: 20px; color: var(--primary); font-size: 1.1rem;">- Tu amor eterno</p>
+            </div>
+        </div>
+
+        <!-- Botón de Efecto Sorpresa Explosivo -->
+        <div class="surprise-section">
+            <button class="btn-surprise" onclick="triggerExplosion(event)">¡Haz clic para una sorpresa! 🎉</button>
+        </div>
+    </div>
+
+    <footer>
+        Hecho con todo el amor del mundo para ti, Oriannys | &copy; 2026
+    </footer>
+
+    <script>
+        // Fecha fija de nacimiento: 23 de Junio de 2004
+        const birthDate = new Date("2004-06-23T00:00:00");
+
+        // --- Sistema de Partículas e Interactividad de Corazones (Canvas) ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class HeartParticle {
+            constructor(x, y, size, speedX, speedY, opacity, scaleSpeed = 0) {
+                this.x = x;
+                this.y = y;
+                this.size = size;
+                this.speedX = speedX;
+                this.speedY = speedY;
+                this.opacity = opacity;
+                this.scaleSpeed = scaleSpeed;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.size += this.scaleSpeed;
+                
+                if (this.scaleSpeed === 0) {
+                    if (this.y < -20) {
+                        this.y = canvas.height + 20;
+                        this.x = Math.random() * canvas.width;
+                        this.opacity = Math.random() * 0.4 + 0.2;
+                    }
+                } else {
+                    this.opacity -= 0.015;
+                }
+            }
+
+            draw() {
+                if (this.opacity <= 0 || this.size <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#ff4d6d';
+                ctx.beginPath();
+                
+                ctx.moveTo(this.x, this.y + this.size / 4);
+                ctx.bezierCurveTo(this.x, this.y, this.x - this.size / 2, this.y, this.x - this.size / 2, this.y + this.size / 2);
+                ctx.bezierCurveTo(this.x - this.size / 2, this.y + (this.size * 3) / 4, this.x, this.y + (this.size * 5) / 6, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x, this.y + (this.size * 3) / 4, this.x + this.size / 2, this.y + (this.size * 5) / 6, this.x + this.size / 2, this.y + this.size / 2);
+                ctx.bezierCurveTo(this.x + this.size / 2, this.y, this.x, this.y, this.x, this.y + this.size / 4);
+                
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 35; i++) {
+                let size = Math.random() * 14 + 6;
+                let x = Math.random() * canvas.width;
+                let y = Math.random() * canvas.height;
+                let speedX = (Math.random() - 0.5) * 0.4;
+                let speedY = -(Math.random() * 0.8 + 0.4);
+                let opacity = Math.random() * 0.4 + 0.2;
+                particles.push(new HeartParticle(x, y, size, speedX, speedY, opacity));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles = particles.filter(p => p.opacity > 0 && p.size > 0 || p.scaleSpeed === 0);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function spawnHeartsFromPoint(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                let size = Math.random() * 18 + 8;
+                let angle = Math.random() * Math.PI * 2;
+                let speed = Math.random() * 4 + 2;
+                let speedX = Math.cos(angle) * speed;
+                let speedY = Math.sin(angle) * speed - 1;
+                let opacity = 1;
+                let scaleSpeed = -0.1; 
+                particles.push(new HeartParticle(x, y, size, speedX, speedY, opacity, scaleSpeed));
+            }
+        }
+
+        function clickHeart(event) {
+            spawnHeartsFromPoint(event.clientX, event.clientY, 15);
+        }
+
+        function triggerExplosion(event) {
+            const rect = event.target.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            spawnHeartsFromPoint(x, y, 40);
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON' && !e.target.classList.contains('heart-icon')) {
+                spawnHeartsFromPoint(e.clientX, e.clientY, 8);
+            }
+        });
+
+        function toggleLetter(event) {
+            event.stopPropagation();
+            const preview = document.getElementById('letterPreview');
+            const content = document.getElementById('letterContent');
+            
+            preview.style.display = 'none';
+            content.style.display = 'block';
+            
+            const rect = document.getElementById('letterBox').getBoundingClientRect();
+            spawnHeartsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 25);
+        }
+
+        // --- RELOJ MÁXIMA PRECISIÓN JS ---
+        function updateClock() {
+            const now = new Date();
+            const difference = now - birthDate; // Diferencia neta en milisegundos
+
+            // Cálculos matemáticos del paso del tiempo exacto
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            // Inyectar valores con formato limpio
+            document.getElementById('days').innerText = String(days).toLocaleString();
+            document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+        }
+        
+        // Ejecución inmediata y actualización constante
+        setInterval(updateClock, 1000);
+        updateClock();
+        initParticles();
+        animate();
+    </script>
+</body>
+</html>
